@@ -1,0 +1,4 @@
+export const reference=Array.from({length:18},(_,i)=>({id:1001+i,kind:['Transfer','Swap','Approval'][i%3],block:4200+Math.floor(i/3),payload:'fixture-'+(1001+i)}));
+export function reconcile(expected,observed){const index=new Map(expected.map(e=>[e.id,e]));const seen=new Set();const duplicates=[],conflicts=[],unexpected=[];for(const e of observed){if(seen.has(e.id))duplicates.push(e.id);seen.add(e.id);const ref=index.get(e.id);if(!ref)unexpected.push(e.id);else if(ref.payload!==e.payload||ref.block!==e.block||ref.kind!==e.kind)conflicts.push(e.id)}const missing=expected.filter(e=>!seen.has(e.id));return {missing,duplicates,conflicts,unexpected,consistent:!missing.length&&!duplicates.length&&!conflicts.length&&!unexpected.length};}
+export const simulate=()=>reference.filter(e=>e.id!==1007&&e.id!==1012);
+export function recover(expected,observed){const report=reconcile(expected,observed);return [...observed,...report.missing].sort((a,b)=>a.id-b.id);}
