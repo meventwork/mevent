@@ -63,3 +63,34 @@ header nav a:hover,header nav a:focus-visible{color:white;background:#ffffff15}
 .workbench-metrics strong{display:block;font-size:24px;font-weight:400;overflow-wrap:anywhere}
 .workbench-empty{margin:0;color:#aaa}
 @media(max-width:740px){.workbench-tools,.workbench-inputs{grid-template-columns:1fr}.workbench-choice{padding:16px}.workbench-choice strong{font-size:20px}.workbench-field textarea{font-size:16px}.workbench-result{padding:12px}}
+
+/* Compositor-friendly motion: no moving blur radius or background-position. */
+:root{--motion-ease:cubic-bezier(.22,1,.36,1);--motion-short:240ms;--motion-medium:560ms}
+@media(prefers-reduced-motion:no-preference){
+ .field{background-position:50% 50%;animation:mevent-drift 20s ease-in-out infinite alternate;transition:transform 650ms var(--motion-ease)}
+ @keyframes mevent-drift{from{scale:1}to{scale:1.10}}
+ @keyframes mevent-enter{from{opacity:.72;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes mevent-panel-enter{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes mevent-popup-enter{from{opacity:.55;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+ .hero header{animation:mevent-enter 650ms var(--motion-ease) backwards}
+ .hero-content>div:first-child{animation:mevent-enter 900ms var(--motion-ease) 80ms backwards}
+ .hero-side{animation:mevent-enter 900ms var(--motion-ease) 180ms backwards}
+ .motion-revealed{animation:mevent-enter 700ms var(--motion-ease) backwards}
+ .workspace-body>.message,.workspace-body>.trace,.workspace-body>.event-list,.workbench-result pre,.workbench-metrics{animation:mevent-panel-enter 380ms var(--motion-ease) backwards}
+ #mevent-social-popup{transform-origin:top right;animation:mevent-popup-enter 300ms var(--motion-ease) backwards}
+ .pill,.tabs button,.workbench-choice,header nav a,.mobile{transition:transform var(--motion-short) var(--motion-ease),background-color var(--motion-short) ease,border-color var(--motion-short) ease,color var(--motion-short) ease,box-shadow var(--motion-short) ease}
+ .pill:not(:disabled):active,.workbench-choice:not(:disabled):active,.tabs button:active,.mobile:active{transform:scale(.98)}
+ @media(hover:hover) and (pointer:fine){
+  .workbench-choice:not(:disabled):hover{transform:translateY(-3px)}
+  .tabs button:hover{transform:translateY(-1px)}
+ }
+ @media(max-width:740px){
+  nav.open{animation:mevent-popup-enter 320ms var(--motion-ease) backwards}
+  .field{animation-duration:26s}
+  .motion-revealed{animation-duration:520ms}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .field{animation:none!important;transform:none!important;scale:1!important}
+ .pill:hover,.pill:active,.workbench-choice:hover,.workbench-choice:active,.tabs button:hover,.tabs button:active,.mobile:active{transform:none!important}
+}

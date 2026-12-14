@@ -58,6 +58,11 @@ jobs:
             await page.locator('#tools .workbench-result pre').waitFor({state:'visible'});
             const digest=JSON.parse(await page.locator('#tools .workbench-result pre').innerText());
             if(digest.digest!=='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') throw new Error('Digest mismatch');
+            await page.emulateMedia({reducedMotion:'reduce'});
+            const reduced=await page.locator('.field').evaluate(el=>({animation:getComputedStyle(el).animationName,transform:getComputedStyle(el).transform}));
+            if(reduced.animation!=='none'||reduced.transform!=='none') throw new Error('Reduced motion preference not respected');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            if(await page.locator('.field').evaluate(el=>getComputedStyle(el).animationName)!=='mevent-drift') throw new Error('Hero motion missing');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
           JS
