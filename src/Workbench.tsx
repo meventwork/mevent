@@ -41,7 +41,7 @@ export default function Workbench(){
   };
   const field=(label:string,value:string,change:(s:string)=>void,rows:number)=> <label className="workbench-field"><span>{label}</span><textarea value={value} rows={rows} disabled={busy} spellCheck={false} onChange={e=>{change(e.target.value);reset()}}/></label>;
   return <section id="tools" className="intro workbench">
-    <p className="eyebrow">03 / EVENT WORKBENCH</p>
+    <p className="eyebrow">04 / EVENT WORKBENCH</p>
     <h2>Inspect the data.<br/>Find what's missing.</h2>
     <p>Independent utilities for event diagnostics. Bring your own data or start with a sample. Everything runs in your browser.</p>
     <div className="workbench-tools" role="group" aria-label="Workbench tools">{tools.map(t=><button type="button" key={t.name} className={'workbench-choice '+(tool===t.name?'active':'')} aria-pressed={tool===t.name} disabled={busy} onClick={()=>{setTool(t.name);reset()}}><small>{t.number}</small><strong>{t.name}</strong><span>{t.description}</span></button>)}</div>

@@ -63,6 +63,19 @@ jobs:
             if(reduced.animation!=='none'||reduced.transform!=='none') throw new Error('Reduced motion preference not respected');
             await page.emulateMedia({reducedMotion:'no-preference'});
             if(await page.locator('.field').evaluate(el=>getComputedStyle(el).animationName)!=='mevent-drift') throw new Error('Hero motion missing');
+            await page.getByRole('button',{name:'Interrupt sample',exact:true}).click();
+            if(await page.getByTestId('flow-missing').innerText()!=='2') throw new Error('Flow gap count mismatch');
+            await page.getByRole('button',{name:'Event 1007 Missing',exact:true}).click();
+            await page.locator('#event-flow .flow-detail').getByText('Not received',{exact:true}).waitFor();
+            await page.getByRole('button',{name:'Restore sample gaps',exact:true}).click();
+            if(await page.getByTestId('flow-missing').innerText()!=='0') throw new Error('Flow recovery mismatch');
+            await page.getByRole('button',{name:'Alter sample',exact:true}).click();
+            await page.getByRole('button',{name:'Event 1001 Conflict',exact:true}).waitFor();
+            await page.getByRole('button',{name:'Reset sample',exact:true}).click();
+            if(await page.getByTestId('flow-matched').innerText()!=='18') throw new Error('Flow reset mismatch');
+            await page.setViewportSize({width:390,height:844});
+            const bounds=await page.locator('#event-flow').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
+            if(bounds.scroll>bounds.width+1) throw new Error('Flow mobile overflow');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
           JS
