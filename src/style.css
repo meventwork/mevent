@@ -143,3 +143,6 @@ header nav a:hover,header nav a:focus-visible{color:white;background:#ffffff15}
 @keyframes mevent-indicator-pulse{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes mevent-event-sweep{0%{opacity:0;transform:translateX(-110%)}5%{opacity:.9}22%{opacity:.9;transform:translateX(110%)}24%,100%{opacity:0;transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.flow-ambient::before,.flow-waves,.flow-packet,.flow-stages i,.flow-indicator i,.flow-event::after,.flow-event i{animation:none!important;transform:none!important}.flow-event::after{opacity:0}}
+
+@media(min-width:1001px){.workbench-tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:741px) and (max-width:1000px){.workbench-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}

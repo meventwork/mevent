@@ -72,3 +72,49 @@ export async function payloadDigest(text) {
   const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
   return {algorithm:'SHA-256',encoding:'UTF-8',bytes:bytes.length,digest:Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')};
 }
+
+// Structural linkage only: the supplied hashes are not recomputed or authenticated.
+export function auditBlockLinks(text) {
+  if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_INPUT) throw new Error('Input exceeds 256 KiB.');
+  const data = JSON.parse(text);
+  if (!Array.isArray(data) || data.length < 1 || data.length > MAX_EVENTS) throw new Error('Expected 1 to 2,000 block headers.');
+  const hash = value => {
+    if (typeof value !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(value)) throw new Error('Expected 32-byte hexadecimal hash with 0x prefix.');
+    return value.toLowerCase();
+  };
+  const groups = new Map();
+  const duplicates = [], forks = [], gaps = [], brokenLinks = [], ambiguousLinks = [];
+  const hashOwners = new Map(), reusedHashes = [];
+  for (const row of data) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('Each header must be an object.');
+    const raw = row.number;
+    const n = typeof raw === 'string' && /^0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,15})$/.test(raw)
+      ? BigInt(raw) : height(raw);
+    const h = hash(row.hash), p = hash(row.parentHash);
+    const key = n.toString();
+    if (hashOwners.has(h) && hashOwners.get(h) !== key) reusedHashes.push({hash:h,firstHeight:hashOwners.get(h),otherHeight:key});
+    else hashOwners.set(h,key);
+    if (!groups.has(n)) groups.set(n,new Map());
+    const group = groups.get(n);
+    if (group.has(h)) {
+      duplicates.push({number:key,hash:h,conflictingParent:group.get(h)!==p});
+      // Preserve ambiguity rather than treating contradictory same-hash records as valid.
+      if (group.get(h)!==p) group.set(h,null);
+    } else group.set(h,p);
+  }
+  const ordered=[...groups.keys()].sort((a,b)=>a<b?-1:a>b?1:0);
+  let checkedLinks=0;
+  for(let i=0;i<ordered.length;i++){
+    const n=ordered[i],group=groups.get(n);
+    if(group.size>1)forks.push({number:n.toString(),hashes:[...group.keys()]});
+    if(i===0)continue;
+    const prev=ordered[i-1],parents=groups.get(prev);
+    if(n>prev+1n){gaps.push({first:(prev+1n).toString(),last:(n-1n).toString()});continue;}
+    for(const [h,p] of group){
+      if(p===null){ambiguousLinks.push({number:n.toString(),hash:h,reason:'conflicting_parent'});continue;}
+      checkedLinks++;
+      if(!parents.has(p))brokenLinks.push({number:n.toString(),hash:h,parentHash:p});
+    }
+  }
+  return {mode:'provided_header_linkage',authenticated:false,first:ordered[0].toString(),last:ordered.at(-1).toString(),headers:data.length,uniqueHeights:ordered.length,checkedLinks,consistent:checkedLinks>0&&![duplicates,forks,gaps,brokenLinks,ambiguousLinks,reusedHashes].some(a=>a.length),duplicates,forks,gaps,brokenLinks,ambiguousLinks,reusedHashes};
+}

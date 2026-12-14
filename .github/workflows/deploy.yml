@@ -107,6 +107,10 @@ jobs:
             if(config.mcpServers.mevent.command!=='node') throw new Error('MCP example missing');
             const labBounds=await page.locator('.developer-lab').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
             if(labBounds.scroll>labBounds.width+1) throw new Error('Developer lab mobile overflow');
+            await page.getByRole('button',{name:/Block Link Audit/}).click();
+            await page.getByRole('button',{name:'Run analysis'}).click();
+            const linkage=JSON.parse(await page.locator('#tools .workbench-result pre').innerText());
+            if(linkage.checkedLinks!==2||linkage.brokenLinks.length!==1||linkage.authenticated!==false) throw new Error('Header link audit mismatch');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
           JS
