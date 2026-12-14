@@ -87,15 +87,17 @@ jobs:
             if(await page.locator('.flow-event').first().evaluate(el=>getComputedStyle(el,'::after').animationName)!=='none') throw new Error('Flow reduced motion not respected');
             await page.emulateMedia({reducedMotion:'no-preference'});
             await page.locator('.playback').scrollIntoViewIfNeeded();
-            const replay=page.getByRole('button',{name:/^Auto replay (on|off)$/});
-            if(await replay.getAttribute('aria-pressed')==='true') await replay.click();
-            const before=await page.locator('.playback-phase').innerText();
+            if(await page.getByRole('button',{name:/^Auto replay/}).count()) throw new Error('Unwanted replay toggle');
+            const counter=page.locator('.playback-phase > span:last-child');
+            const before=await counter.innerText();
+            await page.waitForFunction(value=>document.querySelector('.playback-phase > span:last-child')?.textContent?.trim()!==value.trim(),before);
+            await page.emulateMedia({reducedMotion:'reduce'});
+            await page.getByRole('button',{name:'Next step',exact:true}).waitFor();
+            const paused=await counter.innerText();
             await page.getByRole('button',{name:'Next step',exact:true}).click();
-            if(await page.locator('.playback-phase').innerText()===before) throw new Error('Sample replay did not advance');
-            const paused=await page.locator('.playback-phase > span:last-child').innerText();
-            await replay.click();
             await page.waitForFunction(value=>document.querySelector('.playback-phase > span:last-child')?.textContent?.trim()!==value.trim(),paused);
-            await replay.click();
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            await page.getByRole('button',{name:'Next step',exact:true}).waitFor({state:'detached'});
             if(await page.getByTestId('flow-matched').innerText()!=='18') throw new Error('Automatic sample modified manual Studio state');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
