@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import FlowPlayback from './FlowPlayback';
 
 type Event={id:number;kind:string;block:number;payload:string};
 type Props={reference:Event[];observed:Event[];onScenario:(mode:string)=>void;onRecover:()=>void};
@@ -30,6 +31,7 @@ export default function EventFlow({reference,observed,onScenario,onRecover}:Prop
       <div className="flow-controls"><div className="flow-counts"><div><small>Matched</small><strong className="good" data-testid="flow-matched">{matched}</strong></div><div><small>Missing</small><strong className={missing?'bad':'good'} data-testid="flow-missing">{missing}</strong></div><div><small>Observed</small><strong>{observed.length}</strong></div></div><div className="flow-actions"><button className="pill ghost" onClick={()=>onScenario('gap')}>Interrupt sample</button><button className="pill ghost" onClick={()=>onScenario('conflict')}>Alter sample</button><button className="pill ghost" onClick={()=>onScenario('duplicate')}>Duplicate sample</button><button className="pill light" disabled={!missing} onClick={onRecover}>Restore sample gaps</button><button className="pill ghost" onClick={()=>onScenario('clean')}>Reset sample</button></div></div>
       <div className="flow-grid" role="group" aria-label="Sample events by block">{blocks.map(block=><div key={block} className="flow-block" style={{animationDelay:(blocks.indexOf(block)*-1.1)+"s"}}><small>BLOCK {block}</small>{events.filter(e=>e.block===block).map(e=><button className={'flow-event '+e.status.toLowerCase()} key={e.id} style={{'--event-delay':(events.findIndex(item=>item.id===e.id)*.32)+'s'} as React.CSSProperties} aria-label={'Event '+e.id+' '+e.status} aria-pressed={selected===e.id} onClick={()=>setSelected(e.id)}><i/><span>{e.id}</span><small>{e.kind}</small></button>)}</div>)}</div>
       <div className="flow-detail" aria-live="polite"><div><p className="eyebrow">SELECTED EVENT</p><h3>EVT-{current.id}</h3><span className={current.status==='Matched'?'good':'bad'}>{current.status}</span></div><div><small>Reference payload</small><code>{current.payload}</code></div><div><small>Observed payload</small>{actual.length?actual.map((e,i)=><code key={i}>{e.payload}</code>):<code>Not received</code>}</div><div><small>Block / event type</small><code>{current.block} / {current.kind}</code></div></div>
+      <FlowPlayback/>
       <div className="flow-foot"><span><i className="legend-matched"/> Matched</span><span><i className="legend-anomaly"/> Anomaly</span><span>Sample only · no chain authentication</span></div>
     </div>
   </section>;

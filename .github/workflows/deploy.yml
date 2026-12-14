@@ -82,6 +82,12 @@ jobs:
             await page.emulateMedia({reducedMotion:'reduce'});
             if(await page.locator('.flow-event').first().evaluate(el=>getComputedStyle(el,'::after').animationName)!=='none') throw new Error('Flow reduced motion not respected');
             await page.emulateMedia({reducedMotion:'no-preference'});
+            await page.locator('.playback').scrollIntoViewIfNeeded();
+            await page.getByRole('button',{name:'Auto replay on',exact:true}).click();
+            const before=await page.locator('.playback-phase').innerText();
+            await page.getByRole('button',{name:'Next step',exact:true}).click();
+            if(await page.locator('.playback-phase').innerText()===before) throw new Error('Sample replay did not advance');
+            if(await page.getByTestId('flow-matched').innerText()!=='18') throw new Error('Automatic sample modified manual Studio state');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
           JS
