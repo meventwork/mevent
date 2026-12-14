@@ -43,6 +43,21 @@ jobs:
             await page.locator('#root .hero h1').waitFor({state:'visible',timeout:15000});
             await page.getByRole('button',{name:'Recover missing events'}).click();
             await page.getByText('Fixture reconciled.',{exact:true}).waitFor({state:'visible'});
+            await page.getByRole('button',{name:'Run analysis'}).click();
+            await page.locator('#tools .workbench-result pre').waitFor({state:'visible'});
+            const diff=JSON.parse(await page.locator('#tools .workbench-result pre').innerText());
+            if(diff.missing[0]!=='evt-2'||diff.authenticated!==false) throw new Error('Dataset comparison mismatch');
+            await page.getByRole('button',{name:/Range Analyzer/}).click();
+            await page.getByRole('button',{name:'Run analysis'}).click();
+            await page.locator('#tools .workbench-result pre').waitFor({state:'visible'});
+            const range=JSON.parse(await page.locator('#tools .workbench-result pre').innerText());
+            if(range.missing!=='5') throw new Error('Range analysis mismatch');
+            await page.getByRole('button',{name:/Payload Digest/}).click();
+            await page.getByLabel('Payload text').fill('abc');
+            await page.getByRole('button',{name:'Run analysis'}).click();
+            await page.locator('#tools .workbench-result pre').waitFor({state:'visible'});
+            const digest=JSON.parse(await page.locator('#tools .workbench-result pre').innerText());
+            if(digest.digest!=='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') throw new Error('Digest mismatch');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
           JS
