@@ -99,6 +99,14 @@ jobs:
             await page.emulateMedia({reducedMotion:'no-preference'});
             await page.getByRole('button',{name:'Next step',exact:true}).waitFor({state:'detached'});
             if(await page.getByTestId('flow-matched').innerText()!=='18') throw new Error('Automatic sample modified manual Studio state');
+            await page.getByRole('button',{name:'Run local example',exact:true}).click();
+            const lab=JSON.parse(await page.locator('.lab-output pre').innerText());
+            if(lab.missing[0]!=='evt-2'||lab.authenticated!==false) throw new Error('Developer lab example mismatch');
+            await page.locator('.lab-tabs').getByRole('button',{name:'MCP',exact:true}).click();
+            const config=JSON.parse(await page.locator('.lab-code').innerText());
+            if(config.mcpServers.mevent.command!=='node') throw new Error('MCP example missing');
+            const labBounds=await page.locator('.developer-lab').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
+            if(labBounds.scroll>labBounds.width+1) throw new Error('Developer lab mobile overflow');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
           JS

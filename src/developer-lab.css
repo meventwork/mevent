@@ -1,0 +1,13 @@
+.developer-lab{margin-top:60px;min-width:0}
+.lab-heading,.lab-toolbar,.lab-actions,.lab-result-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lab-heading{margin-bottom:20px}.lab-heading h3,.lab-execution h3{font-size:clamp(30px,5vw,58px);margin:0 0 12px;line-height:1.02}
+.lab-terminal{border:1px solid var(--glass-edge);border-radius:24px;background:linear-gradient(145deg,#ffffff0c,#ffffff03);overflow:hidden;box-shadow:var(--glass-shadow)}
+.lab-toolbar{padding:14px 18px;border-bottom:1px solid #ffffff17;color:#9fbcba;font:10px ui-monospace,monospace;letter-spacing:.06em}
+.lab-tabs{display:flex;gap:6px;flex-wrap:wrap}.lab-tabs .pill{font:13px Inter,Arial,sans-serif;min-height:42px;padding:8px 18px}.lab-tabs .lab-active{border-color:#8ce5d8;background:#8ce5d81c;color:#d7fff6}
+.lab-code,.lab-output pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b9eee4;font:13px/1.8 ui-monospace,monospace;margin:0;max-height:330px;overflow:auto;tab-size:2}
+.lab-code{padding:24px;min-height:150px;background:radial-gradient(ellipse at 0 0,#09635f20,transparent 60%),#090f10}
+.lab-actions{justify-content:flex-start;padding:16px 20px}.lab-actions span{font-size:12px;color:#b9eee4}
+.lab-note{font-size:13px;margin:0;padding:0 20px 18px;color:#b6bfbe}
+.lab-execution{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin-top:24px;padding:28px;border-radius:24px;border:1px solid var(--glass-edge);background:var(--glass-surface);box-shadow:var(--glass-shadow)}
+.lab-execution>div{min-width:0}.lab-execution h3{font-size:clamp(26px,4vw,42px)}.lab-output{border:1px solid #ffffff18;border-radius:16px;background:#090f10;padding:18px;min-height:180px}.lab-result-line{font:11px ui-monospace,monospace;color:#a7c7c4;margin-bottom:16px}.lab-output p{font-size:14px;margin:0}
+@media(max-width:740px){.developer-lab{margin-top:36px}.lab-execution{grid-template-columns:1fr;padding:16px;gap:18px}.lab-code{padding:16px;font-size:12px}.lab-toolbar{padding:12px}.lab-actions{padding:12px}.lab-note{padding:0 12px 14px}.lab-heading h3{margin-bottom:4px}}
