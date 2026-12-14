@@ -40,7 +40,11 @@ jobs:
             page.on('requestfailed', r => console.error('REQUEST FAILED:',r.url(),r.failure()));
             page.on('response', r => { if(r.status() >= 400) console.error('HTTP',r.status(),r.url()); });
             await page.goto('http://127.0.0.1:4173/mevent/', {waitUntil:'networkidle'});
+            await page.getByRole('button',{name:'Enter',exact:true}).click();
             await page.locator('#root .hero h1').waitFor({state:'visible',timeout:15000});
+            await page.reload({waitUntil:'networkidle'});
+            await page.locator('#root .hero h1').waitFor({state:'visible',timeout:15000});
+            if(await page.locator('.entry-screen').count()) throw new Error('Entry screen repeated in same session');
             await page.getByRole('button',{name:'Recover missing events'}).click();
             await page.getByText('Fixture reconciled.',{exact:true}).waitFor({state:'visible'});
             await page.getByRole('button',{name:'Run analysis'}).click();
@@ -83,10 +87,15 @@ jobs:
             if(await page.locator('.flow-event').first().evaluate(el=>getComputedStyle(el,'::after').animationName)!=='none') throw new Error('Flow reduced motion not respected');
             await page.emulateMedia({reducedMotion:'no-preference'});
             await page.locator('.playback').scrollIntoViewIfNeeded();
-            await page.getByRole('button',{name:'Auto replay on',exact:true}).click();
+            const replay=page.getByRole('button',{name:/^Auto replay (on|off)$/});
+            if(await replay.getAttribute('aria-pressed')==='true') await replay.click();
             const before=await page.locator('.playback-phase').innerText();
             await page.getByRole('button',{name:'Next step',exact:true}).click();
             if(await page.locator('.playback-phase').innerText()===before) throw new Error('Sample replay did not advance');
+            const paused=await page.locator('.playback-phase > span:last-child').innerText();
+            await replay.click();
+            await page.waitForFunction(value=>document.querySelector('.playback-phase > span:last-child')?.textContent?.trim()!==value.trim(),paused);
+            await replay.click();
             if(await page.getByTestId('flow-matched').innerText()!=='18') throw new Error('Automatic sample modified manual Studio state');
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
