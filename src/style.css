@@ -14,3 +14,28 @@ header .pill{min-width:44px}
 .tabs button:hover{color:#fff;background:#ffffff0b}
 .tabs .selected{color:#fff;border:1px solid #ffffff38;background:linear-gradient(150deg,#ffffff22,#ffffff09);box-shadow:inset 0 1px 0 #ffffff25}
 @media(prefers-reduced-motion:reduce){.pill:hover,.pill:active{transform:none}}
+
+/* Unified glass surfaces. Blur is limited to outer surfaces to avoid nested GPU effects. */
+:root{--glass-edge:rgba(255,255,255,.18);--glass-surface:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 52%,rgba(255,255,255,.065));--glass-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.16)}
+header nav,.workspace,.principles article,.stats>div,.event-list,.message,#mevent-social-popup{border:1px solid var(--glass-edge);background:var(--glass-surface);box-shadow:var(--glass-shadow)}
+header nav{gap:4px;padding:5px;border-radius:999px;-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+header nav a{display:block;border-radius:999px;padding:11px 17px;color:#f7f7f5;transition:background .2s,color .2s}
+header nav a:hover,header nav a:focus-visible{color:white;background:#ffffff15}
+.workspace{border-radius:26px;background:linear-gradient(145deg,#ffffff12,#ffffff04 55%,#ffffff09)}
+.tabs{gap:6px;padding:10px 14px;border-bottom:1px solid #ffffff15;background:linear-gradient(180deg,#ffffff07,transparent);scrollbar-width:thin}
+.tabs button{border:1px solid #ffffff12;background:linear-gradient(150deg,#ffffff08,#ffffff02)}
+.tabs .selected{border-color:#ffffff42;background:linear-gradient(150deg,#ffffff25,#ffffff0d);box-shadow:inset 0 1px 0 #ffffff36,0 3px 10px #0003}
+.stats>div{padding:clamp(12px,2vw,23px);border-radius:18px;min-width:0}
+.stats small{overflow-wrap:anywhere}
+.stats strong{font-size:clamp(28px,4.5vw,64px)}
+.principles article{border-radius:22px;padding:clamp(20px,2.8vw,32px)}
+.event-list,.message{border-radius:18px;padding:18px}
+.event-list>div:last-child{border-bottom:0}
+.workspace-body input,.workspace-body select{appearance:none;-webkit-appearance:none;background:linear-gradient(150deg,#ffffff12,#ffffff05)!important;color:#fff;border:1px solid #ffffff30!important;border-radius:999px!important;box-shadow:inset 0 1px 0 #ffffff20;padding-inline:16px!important;font:inherit}
+.workspace-body input::placeholder{color:#bcbcbc}
+.workspace-body input:focus-visible{outline:2px solid #9ce2e6;outline-offset:3px}
+.workspace-body select option{background:#1b1b1b;color:#fff}
+#mevent-social-popup{background:linear-gradient(150deg,rgba(55,55,55,.93),rgba(22,22,22,.91))!important;border-radius:18px!important;border-color:#ffffff38!important;box-shadow:var(--glass-shadow)!important;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)!important}
+#mevent-social-popup a{border-radius:13px}
+.mobile{border:1px solid var(--glass-edge);border-radius:999px;background:var(--glass-surface);box-shadow:var(--glass-shadow);padding:10px 16px;min-height:44px}
+@media(max-width:740px){header nav{border-radius:22px;gap:4px;background:rgba(25,25,25,.95);padding:8px;z-index:4}header nav a{padding:13px 16px}.stats{gap:6px}.stats>div{padding:12px 9px;border-radius:14px}.stats small{font-size:11px}.event-list,.message{padding:13px}.principles article{border-radius:18px}.workspace{border-radius:20px}.pill{ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
