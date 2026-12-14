@@ -76,6 +76,12 @@ jobs:
             await page.setViewportSize({width:390,height:844});
             const bounds=await page.locator('#event-flow').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
             if(bounds.scroll>bounds.width+1) throw new Error('Flow mobile overflow');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            const motion=await page.locator('.flow-event').first().evaluate(el=>({name:getComputedStyle(el,'::after').animationName,iterations:getComputedStyle(el,'::after').animationIterationCount}));
+            if(motion.name!=='mevent-event-sweep'||motion.iterations!=='infinite') throw new Error('Continuous event animation missing');
+            await page.emulateMedia({reducedMotion:'reduce'});
+            if(await page.locator('.flow-event').first().evaluate(el=>getComputedStyle(el,'::after').animationName)!=='none') throw new Error('Flow reduced motion not respected');
+            await page.emulateMedia({reducedMotion:'no-preference'});
             console.log('Browser rendered Mevent and recovery interaction passed.');
           } finally { await browser.close(); }
           JS

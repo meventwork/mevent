@@ -124,3 +124,22 @@ header nav a:hover,header nav a:focus-visible{color:white;background:#ffffff15}
 @media(max-width:1000px){.flow-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-detail{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:740px){.flow-section{padding:65px 6vw 35px}.flow-surface{border-radius:22px}.flow-top,.flow-foot,.flow-controls,.flow-detail{padding:16px}.flow-stage{min-height:180px}.flow-stages{gap:4px;padding:18px 7px}.flow-stages strong{font-size:13px}.flow-stages span{font-size:9px}.flow-stages i{width:19px;height:19px}.flow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-block{padding:10px}.flow-event{min-height:44px}.flow-counts strong{font-size:30px}.flow-foot span:last-child{margin-left:0;width:100%}.flow-detail{gap:14px}}
 @media(prefers-reduced-motion:reduce){.flow-packet{animation:none!important}.flow-event:active{transform:none!important}}
+
+/* Continuous sample-stream ambience; visual motion never changes event data. */
+.flow-ambient{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.flow-ambient::before{content:"";position:absolute;width:64%;height:140%;left:-32%;top:-20%;background:radial-gradient(ellipse,rgba(82,209,205,.15),transparent 68%);animation:mevent-flow-glow 13s ease-in-out infinite alternate}
+.flow-waves{transform-origin:50% 50%;animation:mevent-wave-breathe 9s ease-in-out infinite alternate}
+.flow-packet{animation-duration:4.8s}
+.flow-stages i{animation:mevent-node-pulse 3.8s ease-in-out infinite}
+.flow-indicator i{animation:mevent-indicator-pulse 2.8s ease-in-out infinite}
+.flow-block{position:relative;isolation:isolate}
+.flow-event{position:relative;isolation:isolate;overflow:hidden}
+.flow-event::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 12%,rgba(148,244,230,.13) 48%,transparent 84%);transform:translateX(-110%);opacity:0;animation:mevent-event-sweep 7.2s linear infinite;animation-delay:var(--event-delay,0s)}
+.flow-event:not(.matched)::after{background:linear-gradient(110deg,transparent 12%,rgba(255,119,95,.17) 48%,transparent 84%)}
+.flow-event i{animation:mevent-indicator-pulse 3.4s ease-in-out infinite;animation-delay:var(--event-delay,0s)}
+@keyframes mevent-flow-glow{from{transform:translateX(0)}to{transform:translateX(155%)}}
+@keyframes mevent-wave-breathe{from{transform:scaleY(.83)}to{transform:scaleY(1.11)}}
+@keyframes mevent-node-pulse{0%,100%{transform:scale(.96);opacity:.78}50%{transform:scale(1.13);opacity:1}}
+@keyframes mevent-indicator-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes mevent-event-sweep{0%{opacity:0;transform:translateX(-110%)}5%{opacity:.9}22%{opacity:.9;transform:translateX(110%)}24%,100%{opacity:0;transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.flow-ambient::before,.flow-waves,.flow-packet,.flow-stages i,.flow-indicator i,.flow-event::after,.flow-event i{animation:none!important;transform:none!important}.flow-event::after{opacity:0}}
